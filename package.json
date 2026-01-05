@@ -13,7 +13,7 @@
     "format:check": "prettier --check \"src/**/*.{js,jsx,ts,tsx,json,css,md}\"",
     "commit": "cz",
     "prepare": "husky",
-    "gen:types": "supabase gen types typescript --project-id \"keysely-platform\" --schema public > src/types/supabase.ts"
+    "gen:types": "supabase gen types typescript --project-id \"iyuubwsrxnmqwpyvxtgh\" --schema public > src/integrations/supabase/types.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

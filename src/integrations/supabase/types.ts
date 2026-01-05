@@ -4,10 +4,48 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: '13.0.5';
+    PostgrestVersion: '14.1';
   };
   public: {
     Tables: {
+      amenities: {
+        Row: {
+          created_at: string | null;
+          created_by: string | null;
+          description: string | null;
+          icon_key: string | null;
+          id: string;
+          name: string;
+          slug: string;
+        };
+        Insert: {
+          created_at?: string | null;
+          created_by?: string | null;
+          description?: string | null;
+          icon_key?: string | null;
+          id?: string;
+          name: string;
+          slug: string;
+        };
+        Update: {
+          created_at?: string | null;
+          created_by?: string | null;
+          description?: string | null;
+          icon_key?: string | null;
+          id?: string;
+          name?: string;
+          slug?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'amenities_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
       blocked_hours: {
         Row: {
           blocked_date: string;
@@ -417,179 +455,6 @@ export type Database = {
           },
         ];
       };
-      spaces: {
-        Row: {
-          address: string;
-          address_object: Json | null;
-          amenities: string[] | null;
-          area_sqm: number | null;
-          availability_hours: Json | null;
-          capacity: number;
-          category_id: string | null;
-          city: string;
-          created_at: string;
-          currency: string;
-          description: string | null;
-          features: string[] | null;
-          discounts: Json | null;
-          id: string;
-          images: string[] | null;
-          is_active: boolean | null;
-          owner_id: string;
-          policies: string | null;
-          price_per_hour: number;
-          rating: number | null;
-          service_hours: Json | null;
-          title: string;
-          total_reviews: number | null;
-          updated_at: string;
-        };
-        Insert: {
-          address: string;
-          address_object?: Json | null;
-          amenities?: string[] | null;
-          area_sqm?: number | null;
-          availability_hours?: Json | null;
-          capacity: number;
-          category_id?: string | null;
-          city: string;
-          created_at?: string;
-          currency?: string;
-          description?: string | null;
-          features?: string[] | null;
-          discounts?: Json | null;
-          id?: string;
-          images?: string[] | null;
-          is_active?: boolean | null;
-          owner_id: string;
-          policies?: string | null;
-          price_per_hour: number;
-          rating?: number | null;
-          service_hours?: Json | null;
-          title: string;
-          total_reviews?: number | null;
-          updated_at?: string;
-        };
-        Update: {
-          address?: string;
-          address_object?: Json | null;
-          amenities?: string[] | null;
-          area_sqm?: number | null;
-          availability_hours?: Json | null;
-          capacity?: number;
-          category_id?: string | null;
-          city?: string;
-          created_at?: string;
-          currency?: string;
-          description?: string | null;
-          features?: string[] | null;
-          discounts?: Json | null;
-          id?: string;
-          images?: string[] | null;
-          is_active?: boolean | null;
-          owner_id?: string;
-          policies?: string | null;
-          price_per_hour?: number;
-          rating?: number | null;
-          service_hours?: Json | null;
-          title?: string;
-          total_reviews?: number | null;
-          updated_at?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'spaces_category_id_fkey';
-            columns: ['category_id'];
-            isOneToOne: false;
-            referencedRelation: 'categories';
-            referencedColumns: ['id'];
-          },
-          {
-            foreignKeyName: 'spaces_owner_id_fkey';
-            columns: ['owner_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['user_id'];
-          },
-        ];
-      };
-      stripe_connect_accounts: {
-        Row: {
-          account_enabled: boolean | null;
-          charges_enabled: boolean | null;
-          created_at: string | null;
-          details_submitted: boolean | null;
-          id: string;
-          onboarding_url: string | null;
-          payouts_enabled: boolean | null;
-          stripe_account_id: string | null;
-          updated_at: string | null;
-          user_id: string;
-        };
-        Insert: {
-          account_enabled?: boolean | null;
-          charges_enabled?: boolean | null;
-          created_at?: string | null;
-          details_submitted?: boolean | null;
-          id?: string;
-          onboarding_url?: string | null;
-          payouts_enabled?: boolean | null;
-          stripe_account_id?: string | null;
-          updated_at?: string | null;
-          user_id: string;
-        };
-        Update: {
-          account_enabled?: boolean | null;
-          charges_enabled?: boolean | null;
-          created_at?: string | null;
-          details_submitted?: boolean | null;
-          id?: string;
-          onboarding_url?: string | null;
-          payouts_enabled?: boolean | null;
-          stripe_account_id?: string | null;
-          updated_at?: string | null;
-          user_id?: string;
-        };
-        Relationships: [];
-      };
-      amenities: {
-        Row: {
-          created_at: string | null;
-          created_by: string | null;
-          description: string | null;
-          icon_key: string | null;
-          id: string;
-          name: string;
-          slug: string;
-        };
-        Insert: {
-          created_at?: string | null;
-          created_by?: string | null;
-          description?: string | null;
-          icon_key?: string | null;
-          id?: string;
-          name: string;
-          slug: string;
-        };
-        Update: {
-          created_at?: string | null;
-          created_by?: string | null;
-          description?: string | null;
-          icon_key?: string | null;
-          id?: string;
-          name?: string;
-          slug?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'amenities_created_by_fkey';
-            columns: ['created_by'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['user_id'];
-          },
-        ];
-      };
       space_amenities: {
         Row: {
           amenity_id: string;
@@ -661,15 +526,178 @@ export type Database = {
           },
         ];
       };
+      spaces: {
+        Row: {
+          address: string;
+          address_object: Json | null;
+          amenities: string[] | null;
+          area_sqm: number | null;
+          availability_hours: Json | null;
+          capacity: number;
+          category_id: string | null;
+          city: string;
+          created_at: string;
+          currency: string;
+          description: string | null;
+          discounts: Json | null;
+          features: string[] | null;
+          id: string;
+          images: string[] | null;
+          is_active: boolean | null;
+          latitude: number | null;
+          longitude: number | null;
+          owner_id: string;
+          policies: string | null;
+          price_per_hour: number;
+          rating: number | null;
+          service_hours: Json | null;
+          status: Database['public']['Enums']['space_status'];
+          title: string;
+          total_reviews: number | null;
+          updated_at: string;
+        };
+        Insert: {
+          address: string;
+          address_object?: Json | null;
+          amenities?: string[] | null;
+          area_sqm?: number | null;
+          availability_hours?: Json | null;
+          capacity: number;
+          category_id?: string | null;
+          city: string;
+          created_at?: string;
+          currency?: string;
+          description?: string | null;
+          discounts?: Json | null;
+          features?: string[] | null;
+          id?: string;
+          images?: string[] | null;
+          is_active?: boolean | null;
+          latitude?: number | null;
+          longitude?: number | null;
+          owner_id: string;
+          policies?: string | null;
+          price_per_hour: number;
+          rating?: number | null;
+          service_hours?: Json | null;
+          status?: Database['public']['Enums']['space_status'];
+          title: string;
+          total_reviews?: number | null;
+          updated_at?: string;
+        };
+        Update: {
+          address?: string;
+          address_object?: Json | null;
+          amenities?: string[] | null;
+          area_sqm?: number | null;
+          availability_hours?: Json | null;
+          capacity?: number;
+          category_id?: string | null;
+          city?: string;
+          created_at?: string;
+          currency?: string;
+          description?: string | null;
+          discounts?: Json | null;
+          features?: string[] | null;
+          id?: string;
+          images?: string[] | null;
+          is_active?: boolean | null;
+          latitude?: number | null;
+          longitude?: number | null;
+          owner_id?: string;
+          policies?: string | null;
+          price_per_hour?: number;
+          rating?: number | null;
+          service_hours?: Json | null;
+          status?: Database['public']['Enums']['space_status'];
+          title?: string;
+          total_reviews?: number | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'spaces_category_id_fkey';
+            columns: ['category_id'];
+            isOneToOne: false;
+            referencedRelation: 'categories';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'spaces_owner_id_fkey';
+            columns: ['owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      stripe_connect_accounts: {
+        Row: {
+          account_enabled: boolean | null;
+          charges_enabled: boolean | null;
+          created_at: string | null;
+          details_submitted: boolean | null;
+          id: string;
+          onboarding_url: string | null;
+          payouts_enabled: boolean | null;
+          stripe_account_id: string | null;
+          updated_at: string | null;
+          user_id: string;
+        };
+        Insert: {
+          account_enabled?: boolean | null;
+          charges_enabled?: boolean | null;
+          created_at?: string | null;
+          details_submitted?: boolean | null;
+          id?: string;
+          onboarding_url?: string | null;
+          payouts_enabled?: boolean | null;
+          stripe_account_id?: string | null;
+          updated_at?: string | null;
+          user_id: string;
+        };
+        Update: {
+          account_enabled?: boolean | null;
+          charges_enabled?: boolean | null;
+          created_at?: string | null;
+          details_submitted?: boolean | null;
+          id?: string;
+          onboarding_url?: string | null;
+          payouts_enabled?: boolean | null;
+          stripe_account_id?: string | null;
+          updated_at?: string | null;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      insert_seed_booking: {
+        Args: {
+          p_currency: string;
+          p_end_date: string;
+          p_end_time: string;
+          p_guests_count: number;
+          p_notes?: string;
+          p_payment_status: string;
+          p_space_id: string;
+          p_start_date: string;
+          p_start_time: string;
+          p_status: string;
+          p_stripe_payment_intent_id?: string;
+          p_stripe_session_id?: string;
+          p_total_amount: number;
+          p_total_hours: number;
+          p_user_id: string;
+        };
+        Returns: string;
+      };
     };
     Enums: {
-      [_ in never]: never;
+      space_status: 'draft' | 'pending_review' | 'in_review' | 'published';
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -794,6 +822,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      space_status: ['draft', 'pending_review', 'in_review', 'published'],
+    },
   },
 } as const;
