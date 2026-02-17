@@ -7,7 +7,7 @@ import { MapboxProvider, isMapboxConfigured } from '@/components/map/MapboxProvi
 import { SpaceLocationMap } from '@/components/map/SpaceLocationMap';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Calendar } from '@/components/ui/calendar';
+
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -34,7 +34,18 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { formatCurrency } from '@/utils/formatCurrency';
 import generateGoogleMapsLink from '@/utils/generateGoogleMapsLink';
 import { addHours, differenceInMinutes, format, isBefore, isSameDay, parse } from 'date-fns';
-import { Clock, Heart, MapPin, Maximize2, Share2, Star, Users } from 'lucide-react';
+import {
+  BadgeCheck,
+  ChevronRight,
+  Clock,
+  Grid3X3,
+  Heart,
+  MapPin,
+  Maximize2,
+  Share2,
+  Star,
+  Users,
+} from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Footer } from '../components/layout/Footer';
@@ -85,6 +96,9 @@ const SpaceDetail = () => {
   const [endTime, setEndTime] = useState(DEFAULT_END_TIME);
   const [selectedSlot, setSelectedSlot] = useState<string>('');
   const [guestsCount, setGuestsCount] = useState(1);
+  const [showFullDescription, setShowFullDescription] = useState(false);
+  const [showAllAmenities, setShowAllAmenities] = useState(false);
+  const [bookingTab, setBookingTab] = useState<'hourly' | 'daily' | 'weekly'>('hourly');
 
   const { data: space, isLoading } = useSpace(id || '');
   const { data: spaceBookings } = useBookingsBySpace(id || '');
@@ -363,59 +377,9 @@ const SpaceDetail = () => {
       <Header forceScrolled={true} />
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 max-w-7xl mt-16">
-        {/* Header Section */}
+        {/* Image Gallery - Airbnb Style (moved above title) */}
         <div className="mb-6">
-          <h1 className="text-2xl sm:text-3xl font-semibold text-foreground mb-2">{space.title}</h1>
-          <div className="flex flex-wrap items-center gap-4 text-sm">
-            <div className="flex items-center gap-1">
-              <Star className="h-4 w-4 fill-current text-yellow-500" />
-              <span className="font-semibold">{space.rating}</span>
-              <span className="text-muted-foreground">({space.total_reviews} reviews)</span>
-            </div>
-            <span className="text-muted-foreground">•</span>
-            <div className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
-              <MapPin className="h-4 w-4" />
-              <span className="underline">
-                {space.address}, {space.city}
-              </span>
-            </div>
-            <div className="ml-auto flex items-center gap-2">
-              <ShareDialog
-                title={space.title}
-                description={space.description}
-                image={space.images[0]}
-                location={`${space.city}, ${space.address}`}
-                rating={space.rating}
-                reviewCount={space.total_reviews}
-                spaceType={space.categories?.name}
-              >
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="flex items-center gap-2 text-foreground hover:bg-secondary"
-                >
-                  <Share2 className="h-4 w-4" />
-                  <span className="hidden sm:inline">{t('spaceDetail.share')}</span>
-                </Button>
-              </ShareDialog>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleToggleFavorite}
-                className="flex items-center gap-2 text-foreground hover:bg-secondary"
-              >
-                <Heart className={`h-4 w-4 ${isFavorite ? 'fill-red-500 text-red-500' : ''}`} />
-                <span className="hidden sm:inline">
-                  {isFavorite ? t('spaceDetail.saved') : t('spaceDetail.save')}
-                </span>
-              </Button>
-            </div>
-          </div>
-        </div>
-
-        {/* Image Gallery - Airbnb Style */}
-        <div className="mb-12">
-          <div className="grid grid-cols-4 grid-rows-2 gap-2 h-[60vh] max-h-[600px] rounded-xl overflow-hidden">
+          <div className="relative grid grid-cols-4 grid-rows-2 gap-2 h-[50vh] max-h-[500px] rounded-xl overflow-hidden">
             {/* Main Image */}
             <button
               type="button"
@@ -449,12 +413,69 @@ const SpaceDetail = () => {
                 />
               </button>
             ))}
+            {/* Show all photos overlay button */}
+            {space.images.length > 5 && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="absolute bottom-4 right-4 bg-white hover:bg-gray-50 text-foreground shadow-md flex items-center gap-2 z-10"
+              >
+                <Grid3X3 className="h-4 w-4" />
+                {t('spaceDetail.showAllPhotos', { count: space.images.length })}
+              </Button>
+            )}
           </div>
-          {space.images.length > 5 && (
-            <Button variant="outline" size="sm" className="mt-4">
-              {t('spaceDetail.showAllPhotos', { count: space.images.length })}
-            </Button>
-          )}
+        </div>
+
+        {/* Title Section (below gallery) */}
+        <div className="mb-8">
+          {/* Verified Space badge */}
+          <div className="flex items-center gap-1.5 mb-2">
+            <BadgeCheck className="h-4 w-4 text-green-600" />
+            <span className="text-sm font-medium text-green-700">
+              {t('spaceDetail.verifiedSpace') || 'Verified Space'}
+            </span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-semibold text-foreground mb-3">{space.title}</h1>
+          <div className="flex flex-wrap items-center gap-4 text-sm">
+            <div className="flex items-center gap-1">
+              <MapPin className="h-4 w-4 text-muted-foreground" />
+              <span className="text-muted-foreground">{space.city}</span>
+            </div>
+            <span className="text-muted-foreground">•</span>
+            <div className="flex items-center gap-1">
+              <Star className="h-4 w-4 fill-current text-yellow-500" />
+              <span className="font-semibold">{space.rating}</span>
+              <span className="text-muted-foreground">({space.total_reviews} reviews)</span>
+            </div>
+            <div className="ml-auto flex items-center gap-2">
+              <ShareDialog
+                title={space.title}
+                description={space.description}
+                image={space.images[0]}
+                location={`${space.city}, ${space.address}`}
+                rating={space.rating}
+                reviewCount={space.total_reviews}
+                spaceType={space.categories?.name}
+              >
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-9 w-9 text-foreground hover:bg-secondary rounded-full"
+                >
+                  <Share2 className="h-4 w-4" />
+                </Button>
+              </ShareDialog>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleToggleFavorite}
+                className="h-9 w-9 text-foreground hover:bg-secondary rounded-full"
+              >
+                <Heart className={`h-4 w-4 ${isFavorite ? 'fill-red-500 text-red-500' : ''}`} />
+              </Button>
+            </div>
+          </div>
         </div>
 
         {/* Main Content Grid */}
@@ -463,83 +484,145 @@ const SpaceDetail = () => {
           <div className="lg:col-span-2 space-y-8">
             {/* Host Info Header */}
             <div className="flex items-center justify-between pb-6 border-b">
-              <div className="flex-1">
-                <Link
-                  to={createLocalizedPath(`/host/${space.owner_id}`)}
-                  className="group inline-block"
+              <Link
+                to={createLocalizedPath(`/host/${space.owner_id}`)}
+                className="group flex items-center gap-4"
+              >
+                <div className="w-14 h-14 rounded-full bg-primary flex items-center justify-center text-white font-semibold text-lg group-hover:bg-primary/90 transition-colors flex-shrink-0">
+                  {(space.profiles?.full_name || 'H')[0]}
+                </div>
+                <div>
+                  <h2 className="text-lg font-semibold text-foreground group-hover:text-primary transition-colors">
+                    {t('spaceDetail.hostedBy', { name: space.profiles?.full_name || 'Host' })}
+                  </h2>
+                  <span className="text-sm text-muted-foreground">{t('hostProfile.title')}</span>
+                </div>
+              </Link>
+              <ContactOwnerButton
+                spaceId={space.id}
+                ownerId={space.owner_id}
+                className="hidden sm:flex"
+              />
+            </div>
+
+            {/* About this space */}
+            <div className="pb-8 border-b">
+              <h3 className="text-xl font-semibold text-foreground mb-4">
+                {t('spaceDetail.aboutThisSpace') || 'About this space'}
+              </h3>
+              <div className="relative">
+                <p
+                  className={`text-foreground text-base leading-relaxed whitespace-pre-line ${
+                    !showFullDescription ? 'line-clamp-4' : ''
+                  }`}
                 >
-                  <div className="flex items-center gap-4 mb-2">
-                    <div className="w-14 h-14 rounded-full bg-primary flex items-center justify-center text-white font-semibold text-lg group-hover:bg-primary/90 transition-colors">
-                      {(space.profiles?.full_name || 'H')[0]}
-                    </div>
-                    <div>
-                      <h2 className="text-xl sm:text-2xl font-semibold text-foreground group-hover:text-primary transition-colors">
-                        {t('spaceDetail.hostedBy', { name: space.profiles?.full_name || 'Host' })}
-                      </h2>
-                      <span className="text-sm text-muted-foreground group-hover:underline">
-                        {t('hostProfile.title')}
-                      </span>
+                  {space.description}
+                </p>
+                {space.description && space.description.length > 200 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowFullDescription(!showFullDescription)}
+                    className="mt-2 text-sm font-semibold text-foreground underline hover:no-underline flex items-center gap-1 cursor-pointer"
+                  >
+                    {showFullDescription
+                      ? t('common.showLess') || 'Show less'
+                      : t('common.showMore') || 'Show more'}
+                    <ChevronRight
+                      className={`h-4 w-4 transition-transform ${showFullDescription ? 'rotate-90' : ''}`}
+                    />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Professional Amenities */}
+            <div className="pb-8 border-b space-y-6">
+              {/* Features */}
+              {space.features && space.features.length > 0 && (
+                <div>
+                  <h3 className="text-xl font-semibold text-foreground mb-4">
+                    {t('spaceDetail.features')}
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    {space.features.map((feature) => (
+                      <Badge
+                        key={feature}
+                        variant="secondary"
+                        className="px-3 py-1.5 text-sm font-normal"
+                      >
+                        {feature}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Amenities */}
+              <div>
+                <h3 className="text-xl font-semibold text-foreground mb-4">
+                  {t('spaceDetail.professionalAmenities') || 'Professional Amenities'}
+                </h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-4">
+                  {(showAllAmenities ? space.amenities : space.amenities.slice(0, 6)).map(
+                    (amenity) => (
+                      <div key={amenity} className="flex items-center gap-3">
+                        <AmenityBadge amenity={amenity} variant="with-text" />
+                      </div>
+                    )
+                  )}
+                </div>
+                {space.amenities.length > 6 && !showAllAmenities && (
+                  <Button
+                    variant="outline"
+                    className="mt-6 px-6"
+                    onClick={() => setShowAllAmenities(true)}
+                  >
+                    {t('spaceDetail.showAllAmenities', { count: space.amenities.length }) ||
+                      `Show all ${space.amenities.length} amenities`}
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            {/* Where you'll be - Map (moved to left column) */}
+            {!!(space.latitude && space.longitude) && (
+              <div className="pb-8 border-b">
+                <h3 className="text-xl font-semibold text-foreground mb-2">
+                  {t('spaceDetail.whereYoullBe')}
+                </h3>
+                <p className="text-muted-foreground mb-4">
+                  <a
+                    href={generateGoogleMapsLink(space.latitude, space.longitude)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:underline"
+                  >
+                    {space.address}, {space.city}
+                  </a>
+                </p>
+                {isMapboxConfigured() ? (
+                  <div className="h-[320px] w-full rounded-xl overflow-hidden border">
+                    <MapboxProvider>
+                      <SpaceLocationMap
+                        latitude={space.latitude}
+                        longitude={space.longitude}
+                        zoom={15}
+                      />
+                    </MapboxProvider>
+                  </div>
+                ) : (
+                  <div className="h-[320px] w-full rounded-xl overflow-hidden border bg-muted flex items-center justify-center">
+                    <div className="text-center p-8">
+                      <MapPin className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
+                      <h3 className="text-lg font-semibold mb-2">
+                        {t('spaceDetail.mapNotAvailable')}
+                      </h3>
+                      <p className="text-muted-foreground">{t('spaceDetail.mapNotConfigured')}</p>
                     </div>
                   </div>
-                </Link>
-                <div className="flex items-center gap-3 text-muted-foreground text-sm">
-                  <span className="flex items-center gap-1">
-                    <Users className="h-4 w-4" />
-                    {t('spaceDetail.upToPeople', { count: space.capacity })}
-                  </span>
-                  <span>•</span>
-                  <span className="flex items-center gap-1">
-                    <Maximize2 className="h-4 w-4" />
-                    {space.area_sqm} m²
-                  </span>
-                  <span>•</span>
-                  <span className="flex items-center gap-1">
-                    <Clock className="h-4 w-4" />
-                    {t('spaceDetail.hourlyBooking')}
-                  </span>
-                </div>
+                )}
               </div>
-            </div>
-
-            {/* Description */}
-            <div className="pb-8 border-b">
-              <p className="text-foreground text-base leading-relaxed whitespace-pre-line">
-                {space.description}
-              </p>
-            </div>
-
-            {/* Features & Amenities */}
-            <div className="pb-8 border-b space-y-6">
-              <div>
-                <h3 className="text-xl font-semibold text-foreground mb-4">
-                  {t('spaceDetail.features')}
-                </h3>
-                <div className="flex flex-wrap gap-2">
-                  {space.features.map((feature) => (
-                    <Badge
-                      key={feature}
-                      variant="secondary"
-                      className="px-3 py-1.5 text-sm font-normal"
-                    >
-                      {feature}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <h3 className="text-xl font-semibold text-foreground mb-4">
-                  {t('spaceDetail.amenities')}
-                </h3>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                  {space.amenities.map((amenity) => (
-                    <div key={amenity} className="flex items-center gap-3">
-                      <AmenityBadge amenity={amenity} variant="icon-only" />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
+            )}
 
             {/* Availability Calendar */}
             <div className="pb-8 border-b">
@@ -568,8 +651,8 @@ const SpaceDetail = () => {
           {/* Right Column - Booking Card (Sticky) */}
           <div className="lg:col-span-1">
             <div className="sticky top-24">
-              <Card className="border-2 shadow-lg">
-                <CardContent className="p-6 space-y-6">
+              <Card className="border shadow-lg rounded-xl">
+                <CardContent className="p-6 space-y-5">
                   {/* Price Header */}
                   <div className="flex items-baseline justify-between">
                     <div>
@@ -577,7 +660,7 @@ const SpaceDetail = () => {
                         {formatCurrency(space.price_per_hour, currency)}
                       </span>
                       <span className="text-base text-muted-foreground ml-1">
-                        {t('common.perHour')}
+                        / {t('common.perHour')}
                       </span>
                     </div>
                     <div className="flex items-center gap-1 text-sm">
@@ -587,59 +670,75 @@ const SpaceDetail = () => {
                     </div>
                   </div>
 
-                  <Separator />
+                  {/* Booking Type Tabs */}
+                  <div className="grid grid-cols-3 gap-1 p-1 bg-muted/50 rounded-lg">
+                    {(['hourly', 'daily', 'weekly'] as const).map((tab) => (
+                      <button
+                        key={tab}
+                        type="button"
+                        onClick={() => setBookingTab(tab)}
+                        className={`py-2 px-3 text-sm font-medium rounded-md transition-all capitalize ${
+                          bookingTab === tab
+                            ? 'bg-white shadow-sm text-foreground'
+                            : 'text-muted-foreground hover:text-foreground'
+                        }`}
+                      >
+                        {t(`spaceDetail.${tab}`) || tab.charAt(0).toUpperCase() + tab.slice(1)}
+                      </button>
+                    ))}
+                  </div>
 
-                  {/* Date & Time Selection */}
-                  <div className="space-y-4">
-                    <div>
-                      <Label className="text-sm font-medium text-gray-700 mb-2 block">
-                        {t('spaceDetail.selectDate')}
-                      </Label>
-                      <Calendar
-                        mode="single"
-                        selected={selectedDate}
-                        onSelect={setSelectedDate}
-                        disabled={(date) => date < new Date()}
-                        className="rounded-md border w-full"
-                      />
+                  {/* Date & Time Selection - Compact */}
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-1 gap-3">
+                      <div>
+                        <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1.5 block">
+                          {t('spaceDetail.date') || 'Date'}
+                        </Label>
+                        <Input
+                          type="date"
+                          value={selectedDate ? format(selectedDate, 'yyyy-MM-dd') : ''}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setSelectedDate(val ? new Date(val + 'T12:00:00') : undefined);
+                          }}
+                          min={format(new Date(), 'yyyy-MM-dd')}
+                          className="h-11 px-3"
+                        />
+                      </div>
                     </div>
 
-                    <div className="space-y-4">
+                    <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <Label className="text-sm font-medium text-gray-700 mb-2 block">
-                          {t('spaceDetail.selectTimeSlot')}
+                        <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1.5 block">
+                          {t('spaceDetail.startTime') || 'Start Time'}
                         </Label>
-                        {availabilityLoading && (
-                          <p className="mb-2 text-xs text-muted-foreground">
-                            {t('spaceDetail.loadingAvailability')}
-                          </p>
-                        )}
-                        {availableStartSlots.length === 0 ? (
-                          <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-                            {t('spaceDetail.noAvailabilityForDay')}
+                        {availabilityLoading ? (
+                          <div className="h-11 rounded-md border flex items-center px-3">
+                            <span className="text-xs text-muted-foreground">
+                              {t('spaceDetail.loadingAvailability')}
+                            </span>
+                          </div>
+                        ) : availableStartSlots.length === 0 ? (
+                          <div className="h-11 rounded-md border border-dashed flex items-center px-3">
+                            <span className="text-xs text-muted-foreground">—</span>
                           </div>
                         ) : (
                           <Select
                             value={selectedSlot || undefined}
-                            onValueChange={(value) => {
-                              handleTimeSlotChange(value);
-                            }}
+                            onValueChange={(value) => handleTimeSlotChange(value)}
                           >
-                            <SelectTrigger className="h-12 px-4 text-left">
-                              <SelectValue placeholder={t('spaceDetail.selectTimePlaceholder')} />
+                            <SelectTrigger className="h-11 px-3 text-left">
+                              <SelectValue placeholder="—" />
                             </SelectTrigger>
                             <SelectContent>
                               {availableStartSlots.map((slot) => {
                                 const slotDateTime = selectedDate
                                   ? parse(slot, 'HH:mm', selectedDate)
                                   : parse(slot, 'HH:mm', new Date());
-                                const label = `${format(slotDateTime, 'h:mm a')} - ${format(
-                                  addHours(slotDateTime, 1),
-                                  'h:mm a'
-                                )}`;
                                 return (
                                   <SelectItem key={slot} value={slot}>
-                                    {label}
+                                    {format(slotDateTime, 'h:mm a')}
                                   </SelectItem>
                                 );
                               })}
@@ -647,55 +746,22 @@ const SpaceDetail = () => {
                           </Select>
                         )}
                       </div>
-                    </div>
-
-                    <div>
-                      <Label className="text-sm font-medium text-gray-700 mb-2 block">
-                        {t('spaceDetail.numberOfGuests')}
-                      </Label>
-                      <Input
-                        type="number"
-                        min="1"
-                        max={space.capacity}
-                        value={guestsCount}
-                        onChange={(e) => setGuestsCount(Number.parseInt(e.target.value, 10) || 1)}
-                        className="h-12 px-4"
-                      />
+                      <div>
+                        <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1.5 block">
+                          {t('spaceDetail.endTime') || 'End Time'}
+                        </Label>
+                        <div className="h-11 rounded-md border bg-muted/30 flex items-center px-3">
+                          <span className="text-sm">
+                            {endTime ? format(parse(endTime, 'HH:mm', new Date()), 'h:mm a') : '—'}
+                          </span>
+                        </div>
+                      </div>
                     </div>
                   </div>
 
-                  {/* Price Breakdown */}
-                  {selectedDate && computedTotalHours > 0 && (
-                    <>
-                      <Separator />
-                      <div className="space-y-3">
-                        <div className="flex justify-between text-sm">
-                          <span className="text-muted-foreground underline">
-                            {formatCurrency(space.price_per_hour, currency)} x {computedTotalHours}{' '}
-                            {t('common.hours')}
-                          </span>
-                          <span className="font-medium">{formatCurrency(subtotal, currency)}</span>
-                        </div>
-                        <div className="flex justify-between text-sm">
-                          <span className="text-muted-foreground underline">
-                            {t('spaceDetail.serviceFee')}
-                          </span>
-                          <span className="font-medium">
-                            {formatCurrency(serviceFee, currency)}
-                          </span>
-                        </div>
-                        <Separator />
-                        <div className="flex justify-between font-semibold text-base pt-2">
-                          <span>{t('spaceDetail.total')}</span>
-                          <span>{formatCurrency(totalDue, currency)}</span>
-                        </div>
-                      </div>
-                    </>
-                  )}
-
-                  {/* Booking Button */}
+                  {/* Book Now Button */}
                   <Button
-                    className="w-full h-12 bg-primary hover:bg-[#3B82F6] text-white font-semibold shadow-md hover:shadow-lg transition-all"
+                    className="w-full h-12 bg-primary hover:bg-[#3B82F6] text-white font-semibold shadow-md hover:shadow-lg transition-all rounded-lg"
                     onClick={handleBooking}
                     disabled={
                       !selectedDate ||
@@ -709,29 +775,48 @@ const SpaceDetail = () => {
                     {(() => {
                       if (createBooking.isPending) return t('spaceDetail.creatingBooking');
                       if (isCreatingPayment) return t('spaceDetail.redirectingPayment');
-                      return t('spaceDetail.reservePayNow');
+                      return t('spaceDetail.bookNow') || 'Book Now';
                     })()}
                   </Button>
 
                   <p className="text-center text-xs text-muted-foreground">
-                    {t('spaceDetail.securePayment')}
+                    {t('spaceDetail.youWontBeChargedYet') || "You won't be charged yet"}
                   </p>
 
-                  <Separator />
+                  {/* Price Breakdown */}
+                  {selectedDate && computedTotalHours > 0 && (
+                    <div className="space-y-3 pt-2">
+                      <Separator />
+                      <div className="flex justify-between text-sm">
+                        <span className="text-muted-foreground underline">
+                          {formatCurrency(space.price_per_hour, currency)} × {computedTotalHours}{' '}
+                          {t('common.hours')}
+                        </span>
+                        <span className="font-medium">{formatCurrency(subtotal, currency)}</span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-muted-foreground underline">
+                          {t('spaceDetail.serviceFee')}
+                        </span>
+                        <span className="font-medium">{formatCurrency(serviceFee, currency)}</span>
+                      </div>
+                      <Separator />
+                      <div className="flex justify-between font-semibold text-base">
+                        <span>{t('spaceDetail.total')}</span>
+                        <span>{formatCurrency(totalDue, currency)}</span>
+                      </div>
+                    </div>
+                  )}
 
-                  {/* Contact Owner */}
-                  <ContactOwnerButton
-                    spaceId={space.id}
-                    ownerId={space.owner_id}
-                    className="w-full"
-                  />
+                  <p className="text-center text-xs text-muted-foreground flex items-center justify-center gap-1">
+                    🔒 {t('spaceDetail.securePayment')}
+                  </p>
                 </CardContent>
               </Card>
             </div>
           </div>
         </div>
 
-        {/* Full Width Sections */}
         {/* Reviews Section - Full Width */}
         <div className="mt-12 pt-12 border-t">
           <div className="flex items-center gap-2 mb-6">
@@ -742,43 +827,6 @@ const SpaceDetail = () => {
           </div>
           <ReviewsSection spaceId={space.id} />
         </div>
-
-        {/* Location Map Section - Full Width */}
-        {!!(space.latitude && space.longitude) && (
-          <div className="mt-12 pt-12 border-t">
-            <h3 className="text-2xl font-semibold text-foreground mb-2">
-              {t('spaceDetail.whereYoullBe')}
-            </h3>
-            <p className="text-muted-foreground mb-6">
-              <a
-                href={generateGoogleMapsLink(space.latitude, space.longitude)}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {space.address}, {space.city}
-              </a>
-            </p>
-            {isMapboxConfigured() ? (
-              <div className="h-[480px] w-full rounded-xl overflow-hidden border">
-                <MapboxProvider>
-                  <SpaceLocationMap
-                    latitude={space.latitude}
-                    longitude={space.longitude}
-                    zoom={15}
-                  />
-                </MapboxProvider>
-              </div>
-            ) : (
-              <div className="h-[480px] w-full rounded-xl overflow-hidden border bg-muted flex items-center justify-center">
-                <div className="text-center p-8">
-                  <MapPin className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
-                  <h3 className="text-lg font-semibold mb-2">{t('spaceDetail.mapNotAvailable')}</h3>
-                  <p className="text-muted-foreground">{t('spaceDetail.mapNotConfigured')}</p>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
 
         {/* Related Spaces Section - Full Width */}
         <RelatedSpaces currentSpace={space} excludeSpaceId={space.id} />
